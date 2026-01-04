@@ -4,101 +4,95 @@ This document provides a detailed walkthrough of the codebase for contributors a
 
 ## Directory Overview
 
-```
-squeezelite-docker/
-├── src/
-│   └── MultiRoomAudio/               # Main C# application
-│       ├── Audio/                    # Audio output layer
-│       │   ├── BufferedAudioSampleSource.cs
-│       │   ├── PortAudioDeviceEnumerator.cs
-│       │   └── PortAudioPlayer.cs
-│       ├── Controllers/              # REST API endpoints
-│       │   ├── DevicesEndpoint.cs
-│       │   ├── HealthEndpoint.cs
-│       │   ├── PlayersEndpoint.cs
-│       │   └── ProvidersEndpoint.cs
-│       ├── Models/                   # Data models
-│       │   ├── DeviceInfo.cs
-│       │   ├── PlayerConfig.cs
-│       │   └── PlayerStatus.cs
-│       ├── Services/                 # Business logic
-│       │   ├── ConfigurationService.cs
-│       │   ├── EnvironmentService.cs
-│       │   └── PlayerManagerService.cs
-│       ├── Utilities/                # Helper classes
-│       │   ├── AlsaCommandRunner.cs
-│       │   └── ClientIdGenerator.cs
-│       ├── wwwroot/                  # Static web UI
-│       │   ├── index.html
-│       │   ├── style.css
-│       │   └── app.js
-│       ├── Program.cs                # Application entry point
-│       └── MultiRoomAudio.csproj     # Project file
-├── docker/
-│   └── Dockerfile                    # Production container build
-├── multiroom-audio/                  # Home Assistant OS add-on
-│   ├── config.yaml                   # Add-on metadata
-│   ├── CHANGELOG.md                  # Version history
-│   ├── DOCS.md                       # Add-on documentation
-│   └── translations/
-│       └── en.yaml                   # English strings
-├── docs/                             # Documentation
-└── squeezelite-docker.sln            # Visual Studio solution
-```
+    squeezelite-docker/
+    ├── src/
+    │   └── MultiRoomAudio/               # Main C# application
+    │       ├── Audio/                    # Audio output layer
+    │       │   ├── BufferedAudioSampleSource.cs
+    │       │   ├── PortAudioDeviceEnumerator.cs
+    │       │   └── PortAudioPlayer.cs
+    │       ├── Controllers/              # REST API endpoints
+    │       │   ├── DevicesEndpoint.cs
+    │       │   ├── HealthEndpoint.cs
+    │       │   ├── PlayersEndpoint.cs
+    │       │   └── ProvidersEndpoint.cs
+    │       ├── Models/                   # Data models
+    │       │   ├── DeviceInfo.cs
+    │       │   ├── PlayerConfig.cs
+    │       │   └── PlayerStatus.cs
+    │       ├── Services/                 # Business logic
+    │       │   ├── ConfigurationService.cs
+    │       │   ├── EnvironmentService.cs
+    │       │   └── PlayerManagerService.cs
+    │       ├── Utilities/                # Helper classes
+    │       │   ├── AlsaCommandRunner.cs
+    │       │   └── ClientIdGenerator.cs
+    │       ├── wwwroot/                  # Static web UI
+    │       │   ├── index.html
+    │       │   ├── style.css
+    │       │   └── app.js
+    │       ├── Program.cs                # Application entry point
+    │       └── MultiRoomAudio.csproj     # Project file
+    ├── docker/
+    │   └── Dockerfile                    # Production container build
+    ├── multiroom-audio/                  # Home Assistant OS add-on
+    │   ├── config.yaml                   # Add-on metadata
+    │   ├── CHANGELOG.md                  # Version history
+    │   ├── DOCS.md                       # Add-on documentation
+    │   └── translations/
+    │       └── en.yaml                   # English strings
+    ├── docs/                             # Documentation
+    └── squeezelite-docker.sln            # Visual Studio solution
 
 ## Core Application Flow
 
 ### Startup Sequence
 
-```
-1. Program.cs executes
-   |
-   +-- Configure logging based on LOG_LEVEL
-   |
-   +-- Create WebApplicationBuilder
-   |
-   +-- Register services (DI container):
-   |   +-- EnvironmentService (singleton)
-   |   +-- ConfigurationService (singleton)
-   |   +-- PlayerManagerService (singleton)
-   |
-   +-- Configure middleware:
-   |   +-- Static files (wwwroot)
-   |   +-- Swagger/OpenAPI
-   |   +-- SignalR hub
-   |   +-- CORS
-   |
-   +-- Map endpoints (Controllers)
-   |
-   +-- Start Kestrel server on port 8096
-   |
-   +-- PlayerManagerService loads saved players
-   |
-   +-- AutoStart players begin playback
-```
+    1. Program.cs executes
+       |
+       +-- Configure logging based on LOG_LEVEL
+       |
+       +-- Create WebApplicationBuilder
+       |
+       +-- Register services (DI container):
+       |   +-- EnvironmentService (singleton)
+       |   +-- ConfigurationService (singleton)
+       |   +-- PlayerManagerService (singleton)
+       |
+       +-- Configure middleware:
+       |   +-- Static files (wwwroot)
+       |   +-- Swagger/OpenAPI
+       |   +-- SignalR hub
+       |   +-- CORS
+       |
+       +-- Map endpoints (Controllers)
+       |
+       +-- Start Kestrel server on port 8096
+       |
+       +-- PlayerManagerService loads saved players
+       |
+       +-- AutoStart players begin playback
 
 ### Request Flow
 
-```
-HTTP Request
-    |
-    v
-ASP.NET Core Middleware
-    |
-    v
-Controller Endpoint
-    |
-    +---> PlayerManagerService
-    |         |
-    |         +---> SendSpin.SDK (player instances)
-    |         |
-    |         +---> ConfigurationService (persistence)
-    |         |
-    |         +---> PortAudioPlayer (audio output)
-    |
-    v
-JSON Response
-```
+    HTTP Request
+        |
+        v
+    ASP.NET Core Middleware
+        |
+        v
+    Controller Endpoint
+        |
+        +---> PlayerManagerService
+        |         |
+        |         +---> SendSpin.SDK (player instances)
+        |         |
+        |         +---> ConfigurationService (persistence)
+        |         |
+        |         +---> PortAudioPlayer (audio output)
+        |
+        v
+    JSON Response
 
 ## Component Details
 
@@ -107,10 +101,11 @@ JSON Response
 The application entry point that configures and starts the ASP.NET Core host.
 
 **Key responsibilities:**
-- Configure dependency injection
-- Set up middleware pipeline
-- Map API endpoints
-- Configure Kestrel server options
+
+*   Configure dependency injection
+*   Set up middleware pipeline
+*   Map API endpoints
+*   Configure Kestrel server options
 
 ```csharp
 var builder = WebApplication.CreateBuilder(args);
@@ -173,6 +168,7 @@ Container health check.
 The central orchestrator for player lifecycle.
 
 **Key methods:**
+
 ```csharp
 // Lifecycle
 Task<PlayerStatus> CreatePlayerAsync(PlayerConfig config);
@@ -190,14 +186,16 @@ Task SetDelayOffsetAsync(string name, int offsetMs);
 ```
 
 **Internal state:**
-- Dictionary of active players (name -> SDK player instance)
-- Dictionary of player status (name -> PlayerStatus)
+
+*   Dictionary of active players (name -> SDK player instance)
+*   Dictionary of player status (name -> PlayerStatus)
 
 #### ConfigurationService.cs
 
 YAML configuration persistence.
 
 **Key methods:**
+
 ```csharp
 Dictionary<string, PlayerConfig> LoadPlayers();
 void SavePlayers(Dictionary<string, PlayerConfig> players);
@@ -222,6 +220,7 @@ Kitchen:
 Runtime environment detection.
 
 **Key properties:**
+
 ```csharp
 bool IsHassio { get; }           // True if running in HAOS
 string ConfigPath { get; }       // /app/config or /data
@@ -230,9 +229,10 @@ string AudioBackend { get; }     // alsa or pulse
 ```
 
 **Detection logic:**
-- Check for `/data/options.json` file
-- Check for `SUPERVISOR_TOKEN` environment variable
-- Either indicates HAOS mode
+
+*   Check for `/data/options.json` file
+*   Check for `SUPERVISOR_TOKEN` environment variable
+*   Either indicates HAOS mode
 
 ### Audio Layer
 
@@ -251,10 +251,11 @@ public class PortAudioPlayer : IAudioPlayer
 ```
 
 **Responsibilities:**
-- Initialize PortAudio output stream for specified device
-- Buffer incoming audio samples
-- Write samples to audio device
-- Handle cleanup on dispose
+
+*   Initialize PortAudio output stream for specified device
+*   Buffer incoming audio samples
+*   Write samples to audio device
+*   Handle cleanup on dispose
 
 #### PortAudioDeviceEnumerator.cs
 
@@ -353,16 +354,18 @@ public class AlsaCommandRunner
 The web UI is built with vanilla JavaScript (no frameworks).
 
 **Files:**
-- `wwwroot/index.html` - Main HTML structure
-- `wwwroot/style.css` - Styling
-- `wwwroot/app.js` - JavaScript logic
+
+*   `wwwroot/index.html` - Main HTML structure
+*   `wwwroot/style.css` - Styling
+*   `wwwroot/app.js` - JavaScript logic
 
 **Features:**
-- Player list with status indicators
-- Create player form
-- Volume sliders
-- Start/stop/delete buttons
-- Real-time updates via SignalR
+
+*   Player list with status indicators
+*   Create player form
+*   Volume sliders
+*   Start/stop/delete buttons
+*   Real-time updates via SignalR
 
 ## Development Workflow
 
@@ -391,11 +394,11 @@ docker run -d -p 8096:8096 --device /dev/snd multiroom-audio
 
 ### Adding a New Feature
 
-1. **Models**: Add/modify classes in `Models/`
-2. **Services**: Update business logic in `Services/`
-3. **Controllers**: Add API endpoints in `Controllers/`
-4. **UI**: Update web interface in `wwwroot/`
-5. **Config**: Update YAML schema if needed
+1.  **Models**: Add/modify classes in `Models/`
+2.  **Services**: Update business logic in `Services/`
+3.  **Controllers**: Add API endpoints in `Controllers/`
+4.  **UI**: Update web interface in `wwwroot/`
+5.  **Config**: Update YAML schema if needed
 
 ### File Locations Summary
 

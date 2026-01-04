@@ -2,31 +2,31 @@
 
 This document describes the architecture of the C# ASP.NET Core 8.0 application for managing Sendspin audio players.
 
----
+***
 
 ## Table of Contents
 
-1. [Overview](#overview)
-2. [Architecture Diagram](#architecture-diagram)
-3. [Component Responsibilities](#component-responsibilities)
-4. [Audio Pipeline](#audio-pipeline)
-5. [Configuration Management](#configuration-management)
-6. [Environment Detection](#environment-detection)
-7. [API Reference](#api-reference)
-8. [Technology Stack](#technology-stack)
+1.  [Overview](#overview)
+2.  [Architecture Diagram](#architecture-diagram)
+3.  [Component Responsibilities](#component-responsibilities)
+4.  [Audio Pipeline](#audio-pipeline)
+5.  [Configuration Management](#configuration-management)
+6.  [Environment Detection](#environment-detection)
+7.  [API Reference](#api-reference)
+8.  [Technology Stack](#technology-stack)
 
----
+***
 
 ## Overview
 
 The Multi-Room Audio Controller is a C# ASP.NET Core 8.0 application that:
 
-- Creates and manages Sendspin audio players
-- Exposes a REST API for player management
-- Provides a web UI for configuration
-- Uses SignalR for real-time status updates
-- Persists configuration in YAML format
-- Runs in Docker or as a Home Assistant add-on
+*   Creates and manages Sendspin audio players
+*   Exposes a REST API for player management
+*   Provides a web UI for configuration
+*   Uses SignalR for real-time status updates
+*   Persists configuration in YAML format
+*   Runs in Docker or as a Home Assistant add-on
 
 ### Key Design Decisions
 
@@ -39,85 +39,83 @@ The Multi-Room Audio Controller is a C# ASP.NET Core 8.0 application that:
 | YAML configuration | Human-readable, easy to edit manually |
 | Single Docker image | Simplified deployment, no variant confusion |
 
----
+***
 
 ## Architecture Diagram
 
-```
-                                    HTTP/WebSocket
-                                          |
-                                          v
-    ┌─────────────────────────────────────────────────────────────────┐
-    │                     ASP.NET Core 8.0 Host                        │
-    │                        (Program.cs)                              │
-    │                                                                  │
-    │  ┌────────────────┐  ┌────────────────┐  ┌────────────────────┐ │
-    │  │   Controllers  │  │   Static Files │  │   SignalR Hub      │ │
-    │  │                │  │                │  │                    │ │
-    │  │ - Players      │  │ - wwwroot/     │  │ - Status updates   │ │
-    │  │ - Devices      │  │ - index.html   │  │ - Real-time sync   │ │
-    │  │ - Providers    │  │ - style.css    │  │                    │ │
-    │  │ - Health       │  │ - app.js       │  │                    │ │
-    │  └───────┬────────┘  └────────────────┘  └────────────────────┘ │
-    │          │                                                       │
-    │          v                                                       │
-    │  ┌────────────────────────────────────────────────────────────┐ │
-    │  │                     Services Layer                          │ │
-    │  │                                                              │ │
-    │  │  ┌──────────────────┐  ┌──────────────────────────────────┐ │ │
-    │  │  │ PlayerManager    │  │ ConfigurationService              │ │ │
-    │  │  │ Service          │  │                                   │ │ │
-    │  │  │                  │  │ - Load/save YAML                  │ │ │
-    │  │  │ - Create player  │  │ - Player configs                  │ │ │
-    │  │  │ - Start/stop     │  │ - Hot reload                      │ │ │
-    │  │  │ - Volume control │  │                                   │ │ │
-    │  │  │ - Status tracking│  └──────────────────────────────────┘ │ │
-    │  │  └────────┬─────────┘                                        │ │
-    │  │           │           ┌──────────────────────────────────┐  │ │
-    │  │           │           │ EnvironmentService               │  │ │
-    │  │           │           │                                   │  │ │
-    │  │           │           │ - HAOS vs Docker detection        │  │ │
-    │  │           │           │ - Config/log path resolution      │  │ │
-    │  │           │           │ - Audio backend selection         │  │ │
-    │  │           │           └──────────────────────────────────┘  │ │
-    │  └───────────┼──────────────────────────────────────────────────┘ │
-    │              │                                                    │
-    │              v                                                    │
-    │  ┌────────────────────────────────────────────────────────────┐  │
-    │  │                      Audio Layer                            │  │
-    │  │                                                              │  │
-    │  │  ┌──────────────────────────────────────────────────────┐   │  │
-    │  │  │                  SendSpin.SDK                         │   │  │
-    │  │  │                                                        │   │  │
-    │  │  │  ┌─────────────┐  ┌─────────────┐  ┌─────────────┐   │   │  │
-    │  │  │  │ Player 1    │  │ Player 2    │  │ Player N    │   │   │  │
-    │  │  │  │ (Kitchen)   │  │ (Bedroom)   │  │ (...)       │   │   │  │
-    │  │  │  └──────┬──────┘  └──────┬──────┘  └──────┬──────┘   │   │  │
-    │  │  └─────────┼────────────────┼────────────────┼──────────┘   │  │
-    │  │            │                │                │               │  │
-    │  │            v                v                v               │  │
-    │  │  ┌──────────────────────────────────────────────────────┐   │  │
-    │  │  │              PortAudioPlayer (IAudioPlayer)           │   │  │
-    │  │  │                                                        │   │  │
-    │  │  │  - PortAudio device enumeration                        │   │  │
-    │  │  │  - Audio sample buffering                              │   │  │
-    │  │  │  - Real-time audio output                              │   │  │
-    │  │  └──────────────────────────────────────────────────────┘   │  │
-    │  └──────────────────────────────────────────────────────────────┘  │
-    └────────────────────────────────────────────────────────────────────┘
-                                    │
-                                    v
-    ┌────────────────────────────────────────────────────────────────────┐
-    │                        Native Audio                                 │
-    │                                                                     │
-    │    ALSA (Docker)              PulseAudio (HAOS)                    │
-    │         │                           │                               │
-    │         v                           v                               │
-    │    USB DAC / Sound Card        hassio_audio                        │
-    └────────────────────────────────────────────────────────────────────┘
-```
+                                        HTTP/WebSocket
+                                              |
+                                              v
+        ┌─────────────────────────────────────────────────────────────────┐
+        │                     ASP.NET Core 8.0 Host                        │
+        │                        (Program.cs)                              │
+        │                                                                  │
+        │  ┌────────────────┐  ┌────────────────┐  ┌────────────────────┐ │
+        │  │   Controllers  │  │   Static Files │  │   SignalR Hub      │ │
+        │  │                │  │                │  │                    │ │
+        │  │ - Players      │  │ - wwwroot/     │  │ - Status updates   │ │
+        │  │ - Devices      │  │ - index.html   │  │ - Real-time sync   │ │
+        │  │ - Providers    │  │ - style.css    │  │                    │ │
+        │  │ - Health       │  │ - app.js       │  │                    │ │
+        │  └───────┬────────┘  └────────────────┘  └────────────────────┘ │
+        │          │                                                       │
+        │          v                                                       │
+        │  ┌────────────────────────────────────────────────────────────┐ │
+        │  │                     Services Layer                          │ │
+        │  │                                                              │ │
+        │  │  ┌──────────────────┐  ┌──────────────────────────────────┐ │ │
+        │  │  │ PlayerManager    │  │ ConfigurationService              │ │ │
+        │  │  │ Service          │  │                                   │ │ │
+        │  │  │                  │  │ - Load/save YAML                  │ │ │
+        │  │  │ - Create player  │  │ - Player configs                  │ │ │
+        │  │  │ - Start/stop     │  │ - Hot reload                      │ │ │
+        │  │  │ - Volume control │  │                                   │ │ │
+        │  │  │ - Status tracking│  └──────────────────────────────────┘ │ │
+        │  │  └────────┬─────────┘                                        │ │
+        │  │           │           ┌──────────────────────────────────┐  │ │
+        │  │           │           │ EnvironmentService               │  │ │
+        │  │           │           │                                   │  │ │
+        │  │           │           │ - HAOS vs Docker detection        │  │ │
+        │  │           │           │ - Config/log path resolution      │  │ │
+        │  │           │           │ - Audio backend selection         │  │ │
+        │  │           │           └──────────────────────────────────┘  │ │
+        │  └───────────┼──────────────────────────────────────────────────┘ │
+        │              │                                                    │
+        │              v                                                    │
+        │  ┌────────────────────────────────────────────────────────────┐  │
+        │  │                      Audio Layer                            │  │
+        │  │                                                              │  │
+        │  │  ┌──────────────────────────────────────────────────────┐   │  │
+        │  │  │                  SendSpin.SDK                         │   │  │
+        │  │  │                                                        │   │  │
+        │  │  │  ┌─────────────┐  ┌─────────────┐  ┌─────────────┐   │   │  │
+        │  │  │  │ Player 1    │  │ Player 2    │  │ Player N    │   │   │  │
+        │  │  │  │ (Kitchen)   │  │ (Bedroom)   │  │ (...)       │   │   │  │
+        │  │  │  └──────┬──────┘  └──────┬──────┘  └──────┬──────┘   │   │  │
+        │  │  └─────────┼────────────────┼────────────────┼──────────┘   │  │
+        │  │            │                │                │               │  │
+        │  │            v                v                v               │  │
+        │  │  ┌──────────────────────────────────────────────────────┐   │  │
+        │  │  │              PortAudioPlayer (IAudioPlayer)           │   │  │
+        │  │  │                                                        │   │  │
+        │  │  │  - PortAudio device enumeration                        │   │  │
+        │  │  │  - Audio sample buffering                              │   │  │
+        │  │  │  - Real-time audio output                              │   │  │
+        │  │  └──────────────────────────────────────────────────────┘   │  │
+        │  └──────────────────────────────────────────────────────────────┘  │
+        └────────────────────────────────────────────────────────────────────┘
+                                        │
+                                        v
+        ┌────────────────────────────────────────────────────────────────────┐
+        │                        Native Audio                                 │
+        │                                                                     │
+        │    ALSA (Docker)              PulseAudio (HAOS)                    │
+        │         │                           │                               │
+        │         v                           v                               │
+        │    USB DAC / Sound Card        hassio_audio                        │
+        └────────────────────────────────────────────────────────────────────┘
 
----
+***
 
 ## Component Responsibilities
 
@@ -156,11 +154,12 @@ public class PlayerManagerService
 ```
 
 **Responsibilities:**
-- Creates SendSpin.SDK player instances
-- Manages player lifecycle (start, stop, restart)
-- Tracks player status and metadata
-- Handles volume and delay offset control
-- Coordinates with ConfigurationService for persistence
+
+*   Creates SendSpin.SDK player instances
+*   Manages player lifecycle (start, stop, restart)
+*   Tracks player status and metadata
+*   Handles volume and delay offset control
+*   Coordinates with ConfigurationService for persistence
 
 #### ConfigurationService
 
@@ -177,9 +176,10 @@ public class ConfigurationService
 ```
 
 **Responsibilities:**
-- Load/save player configurations from YAML
-- Automatic directory creation
-- Hot reload support
+
+*   Load/save player configurations from YAML
+*   Automatic directory creation
+*   Hot reload support
 
 #### EnvironmentService
 
@@ -196,12 +196,11 @@ public class EnvironmentService
 ```
 
 **Detection Logic:**
-```
-if /data/options.json exists OR SUPERVISOR_TOKEN set:
-    HAOS mode (PulseAudio, /data config)
-else:
-    Docker mode (ALSA, /app/config)
-```
+
+    if /data/options.json exists OR SUPERVISOR_TOKEN set:
+        HAOS mode (PulseAudio, /data config)
+    else:
+        Docker mode (ALSA, /app/config)
 
 ### Audio Layer
 
@@ -220,10 +219,11 @@ public class PortAudioPlayer : IAudioPlayer
 ```
 
 **Responsibilities:**
-- Initialize PortAudio output stream
-- Buffer and write audio samples
-- Handle sample rate conversion if needed
-- Graceful cleanup on dispose
+
+*   Initialize PortAudio output stream
+*   Buffer and write audio samples
+*   Handle sample rate conversion if needed
+*   Graceful cleanup on dispose
 
 #### PortAudioDeviceEnumerator
 
@@ -261,45 +261,43 @@ public class AlsaCommandRunner
 }
 ```
 
----
+***
 
 ## Audio Pipeline
 
-```
-Music Assistant
-      │
-      │ Sendspin Protocol (mDNS discovery, audio streaming)
-      v
-┌─────────────────┐
-│ SendSpin.SDK    │
-│                 │
-│ - Protocol impl │
-│ - Buffering     │
-│ - Sync timing   │
-└────────┬────────┘
-         │ PCM samples
-         v
-┌─────────────────┐
-│ PortAudioPlayer │
-│                 │
-│ - Sample buffer │
-│ - Rate convert  │
-│ - Volume apply  │
-└────────┬────────┘
-         │ Audio frames
-         v
-┌─────────────────┐
-│ PortAudio       │
-│                 │
-│ - Device I/O    │
-│ - Low latency   │
-└────────┬────────┘
-         │
-         v
-    USB DAC / Sound Card
-```
+    Music Assistant
+          │
+          │ Sendspin Protocol (mDNS discovery, audio streaming)
+          v
+    ┌─────────────────┐
+    │ SendSpin.SDK    │
+    │                 │
+    │ - Protocol impl │
+    │ - Buffering     │
+    │ - Sync timing   │
+    └────────┬────────┘
+             │ PCM samples
+             v
+    ┌─────────────────┐
+    │ PortAudioPlayer │
+    │                 │
+    │ - Sample buffer │
+    │ - Rate convert  │
+    │ - Volume apply  │
+    └────────┬────────┘
+             │ Audio frames
+             v
+    ┌─────────────────┐
+    │ PortAudio       │
+    │                 │
+    │ - Device I/O    │
+    │ - Low latency   │
+    └────────┬────────┘
+             │
+             v
+        USB DAC / Sound Card
 
----
+***
 
 ## Configuration Management
 
@@ -328,21 +326,19 @@ Bedroom:
 
 ### Configuration Flow
 
-```
-Startup:
-  1. EnvironmentService determines config path
-  2. ConfigurationService loads players.yaml
-  3. PlayerManagerService creates player instances
-  4. AutoStart players begin playback
+    Startup:
+      1. EnvironmentService determines config path
+      2. ConfigurationService loads players.yaml
+      3. PlayerManagerService creates player instances
+      4. AutoStart players begin playback
 
-Runtime:
-  1. API request to create/modify player
-  2. PlayerManagerService updates state
-  3. ConfigurationService persists to YAML
-  4. SignalR broadcasts status update
-```
+    Runtime:
+      1. API request to create/modify player
+      2. PlayerManagerService updates state
+      3. ConfigurationService persists to YAML
+      4. SignalR broadcasts status update
 
----
+***
 
 ## Environment Detection
 
@@ -352,7 +348,7 @@ Runtime:
 | HAOS | `/data/options.json` exists | `/data` | PulseAudio |
 | HAOS | `SUPERVISOR_TOKEN` set | `/data` | PulseAudio |
 
----
+***
 
 ## API Reference
 
@@ -382,7 +378,7 @@ Runtime:
 }
 ```
 
----
+***
 
 ## Technology Stack
 
@@ -411,13 +407,13 @@ Runtime:
 | Docker | Alpine Linux | ~80MB |
 | HAOS | Alpine Linux | ~80MB |
 
----
+***
 
 ## Future Considerations
 
 ### Potential Enhancements
 
-- **Player Groups**: Synchronized multi-room playback
-- **Audio DSP**: EQ, crossfade, room correction
-- **WebSocket Streaming**: Browser-based playback
-- **Metrics**: Prometheus/Grafana integration
+*   **Player Groups**: Synchronized multi-room playback
+*   **Audio DSP**: EQ, crossfade, room correction
+*   **WebSocket Streaming**: Browser-based playback
+*   **Metrics**: Prometheus/Grafana integration

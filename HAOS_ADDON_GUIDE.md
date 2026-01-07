@@ -5,28 +5,28 @@ Complete guide for running Multi-Room Audio Controller on Home Assistant OS.
 > **Version 2.0**: This guide has been updated for the C# ASP.NET Core 8.0 rewrite.
 > If you are upgrading from v1.x, see the [CHANGELOG](../multiroom-audio/CHANGELOG.md) for migration notes.
 
-***
+---
 
 ## The Problem
 
 You run Home Assistant OS and want multi-room audio that:
 
-*   Integrates natively with your HA installation
-*   Appears in the HA sidebar for easy access
-*   Uses USB DACs connected to your HA server
-*   Works seamlessly with Music Assistant add-on
+- Integrates natively with your HA installation
+- Appears in the HA sidebar for easy access
+- Uses USB DACs connected to your HA server
+- Works seamlessly with Music Assistant add-on
 
 ## The Solution
 
 Install the Multi-Room Audio Controller as a native HAOS add-on. It:
 
-*   Runs alongside your other add-ons
-*   Uses Home Assistant's audio system
-*   Provides a web interface via HA's ingress system
-*   Automatically detects audio devices
-*   Creates Sendspin players that appear in Music Assistant
+- Runs alongside your other add-ons
+- Uses Home Assistant's audio system
+- Provides a web interface via HA's ingress system
+- Automatically detects audio devices
+- Creates Sendspin players that appear in Music Assistant
 
-***
+---
 
 ## Important: HAOS vs Docker
 
@@ -34,7 +34,7 @@ This add-on works differently than the standalone Docker container. Understand t
 
 | Aspect | HAOS Add-on | Docker Container |
 |--------|-------------|------------------|
-| **Audio system** | PulseAudio (via hassio\_audio) | ALSA (direct) |
+| **Audio system** | PulseAudio (via hassio_audio) | ALSA (direct) |
 | **Device names** | PA sink names | ALSA hw:X,Y format |
 | **Config location** | `/data/` | `/app/config/` |
 | **Web access** | HA Ingress (sidebar) | Direct port 8096 |
@@ -43,39 +43,39 @@ This add-on works differently than the standalone Docker container. Understand t
 
 **Key implication**: Audio device names and configuration differ between environments.
 
-***
+---
 
 ## Prerequisites
 
-*   Home Assistant OS or Home Assistant Supervised
-*   (Recommended) Music Assistant add-on installed
-*   (Optional) USB DAC connected to your HA server
+- Home Assistant OS or Home Assistant Supervised
+- (Recommended) Music Assistant add-on installed
+- (Optional) USB DAC connected to your HA server
 
 ### Not Compatible With
 
-*   Home Assistant Container (use Docker deployment instead)
-*   Home Assistant Core (use Docker deployment instead)
+- Home Assistant Container (use Docker deployment instead)
+- Home Assistant Core (use Docker deployment instead)
 
-***
+---
 
 ## Installation
 
 ### Step 1: Add the Repository
 
-1.  Navigate to **Settings** > **Add-ons** > **Add-on Store**
-2.  Click the **three-dot menu** (top right corner)
-3.  Select **Repositories**
-4.  Enter: `https://github.com/chrisuthe/squeezelite-docker`
-5.  Click **Add**
-6.  Click **Close**
+1. Navigate to **Settings** > **Add-ons** > **Add-on Store**
+2. Click the **three-dot menu** (top right corner)
+3. Select **Repositories**
+4. Enter: `https://github.com/chrisuthe/squeezelite-docker`
+5. Click **Add**
+6. Click **Close**
 
 ### Step 2: Install the Add-on
 
-1.  The add-on store should refresh automatically
-2.  Scroll down or search for **"Multi-Room Audio Controller"**
-3.  Click on the add-on
-4.  Click **Install**
-5.  Wait for installation (may take 1-2 minutes)
+1. The add-on store should refresh automatically
+2. Scroll down or search for **"Multi-Room Audio Controller"**
+3. Click on the add-on
+4. Click **Install**
+5. Wait for installation (may take 1-2 minutes)
 
 ### Step 3: Configure (Optional)
 
@@ -86,29 +86,26 @@ log_level: info  # Options: debug, info, warning, error
 ```
 
 To change:
-
-1.  Go to the add-on's **Configuration** tab
-2.  Modify the YAML
-3.  Click **Save**
+1. Go to the add-on's **Configuration** tab
+2. Modify the YAML
+3. Click **Save**
 
 ### Step 4: Start the Add-on
 
-1.  Go to the **Info** tab
-2.  Click **Start**
-3.  Wait for the log to show "Application startup complete"
+1. Go to the **Info** tab
+2. Click **Start**
+3. Wait for the log to show "Application startup complete"
 
 ### Step 5: Access the Interface
 
 **Option A - Sidebar (Recommended)**
-
-1.  Enable **Show in sidebar** on the Info tab
-2.  Click **Multi-Room Audio** in your HA sidebar
+1. Enable **Show in sidebar** on the Info tab
+2. Click **Multi-Room Audio** in your HA sidebar
 
 **Option B - Ingress**
+1. Click **Open Web UI** on the Info tab
 
-1.  Click **Open Web UI** on the Info tab
-
-***
+---
 
 ## Audio Device Setup
 
@@ -116,35 +113,34 @@ To change:
 
 Home Assistant OS uses PulseAudio through the `hassio_audio` service. The v2.0 C# rewrite uses PortAudio for audio output, which automatically bridges to PulseAudio via ALSA configuration. This means:
 
-1.  Audio devices must be recognized by Home Assistant first
-2.  Devices appear as PortAudio outputs (which route through PulseAudio on HAOS)
-3.  Device names reflect PortAudio's enumeration format
+1. Audio devices must be recognized by Home Assistant first
+2. Devices appear as PortAudio outputs (which route through PulseAudio on HAOS)
+3. Device names reflect PortAudio's enumeration format
 
 ### Connecting a USB DAC
 
-1.  **Physically connect** the USB DAC to your HA server
-2.  **Wait 10 seconds** for the device to initialize
-3.  **Verify in HA**: Go to **Settings** > **System** > **Hardware**
-4.  Look for your device under **Audio**
-5.  **Restart the add-on** to detect the new device
+1. **Physically connect** the USB DAC to your HA server
+2. **Wait 10 seconds** for the device to initialize
+3. **Verify in HA**: Go to **Settings** > **System** > **Hardware**
+4. Look for your device under **Audio**
+5. **Restart the add-on** to detect the new device
 
 ### Viewing Available Devices
 
 In the add-on web interface:
+1. Click **Add Player**
+2. The **Audio Device** dropdown shows all available devices
+3. Device names are provided by PortAudio and typically include the device description
 
-1.  Click **Add Player**
-2.  The **Audio Device** dropdown shows all available devices
-3.  Device names are provided by PortAudio and typically include the device description
-
-***
+---
 
 ## Creating Players
 
 ### Step-by-Step
 
-1.  **Open the web interface** (sidebar or Open Web UI)
-2.  **Click "Add Player"**
-3.  **Configure the player:**
+1. **Open the web interface** (sidebar or Open Web UI)
+2. **Click "Add Player"**
+3. **Configure the player:**
 
 | Field | Description | Example |
 |-------|-------------|---------|
@@ -152,12 +148,12 @@ In the add-on web interface:
 | **Audio Device** | Select from dropdown | (select your device) |
 | **Server IP** | Optional: Music Assistant IP | Leave empty for auto-discovery |
 
-4.  **Click "Create Player"**
-5.  **Click "Start"** to begin
+4. **Click "Create Player"**
+5. **Click "Start"** to begin
 
 Players automatically appear in Music Assistant within 30-60 seconds.
 
-***
+---
 
 ## Integration with Music Assistant
 
@@ -165,50 +161,50 @@ If you run Music Assistant as an add-on (recommended setup):
 
 ### Automatic Discovery
 
-1.  Create a player in this add-on
-2.  Start the player
-3.  Within 30-60 seconds, the player appears in Music Assistant
+1. Create a player in this add-on
+2. Start the player
+3. Within 30-60 seconds, the player appears in Music Assistant
 
 ### Verification
 
-1.  Open Music Assistant
-2.  Go to **Settings** > **Players**
-3.  Your player should be listed and available
+1. Open Music Assistant
+2. Go to **Settings** > **Players**
+3. Your player should be listed and available
 
 ### If Discovery Fails
 
-1.  **Restart Music Assistant** after creating the player
-2.  **Check network**: Both add-ons should be on host network (default)
-3.  **Check logs**: Look for mDNS errors in the add-on logs
+1. **Restart Music Assistant** after creating the player
+2. **Check network**: Both add-ons should be on host network (default)
+3. **Check logs**: Look for mDNS errors in the add-on logs
 
-***
+---
 
 ## Managing Players
 
 ### Start/Stop
 
-*   Click **Start** or **Stop** button on each player card
-*   Status indicator shows running (green) or stopped (gray)
+- Click **Start** or **Stop** button on each player card
+- Status indicator shows running (green) or stopped (gray)
 
 ### Volume Control
 
-*   Use the slider on each player card
-*   Volume changes are immediate
-*   Volume is saved and persists across restarts
+- Use the slider on each player card
+- Volume changes are immediate
+- Volume is saved and persists across restarts
 
 ### Delay Offset
 
-*   Adjust timing for multi-room synchronization
-*   Positive values delay audio (if this room is ahead)
-*   Measured in milliseconds
+- Adjust timing for multi-room synchronization
+- Positive values delay audio (if this room is ahead)
+- Measured in milliseconds
 
 ### Delete Player
 
-1.  Stop the player first
-2.  Click the **Delete** (trash) icon
-3.  Confirm deletion
+1. Stop the player first
+2. Click the **Delete** (trash) icon
+3. Confirm deletion
 
-***
+---
 
 ## Troubleshooting
 
@@ -217,64 +213,59 @@ If you run Music Assistant as an add-on (recommended setup):
 **Cause**: USB device not recognized or add-on needs restart
 
 **Solution**:
-
-1.  Check **Settings** > **System** > **Hardware** for the device
-2.  If not there, try a different USB port
-3.  Restart the add-on
-4.  Check add-on logs for audio errors
+1. Check **Settings** > **System** > **Hardware** for the device
+2. If not there, try a different USB port
+3. Restart the add-on
+4. Check add-on logs for audio errors
 
 ### Player Won't Start
 
 **Cause**: Device busy, missing, or incompatible
 
 **Solution**:
-
-1.  Check add-on logs (**Log** tab on add-on page)
-2.  Try creating a test player with `null` device
-3.  Ensure no other add-on is using the audio device
-4.  Try restarting the add-on
+1. Check add-on logs (**Log** tab on add-on page)
+2. Try creating a test player with `null` device
+3. Ensure no other add-on is using the audio device
+4. Try restarting the add-on
 
 ### Player Starts But No Sound
 
 **Cause**: Wrong device selected or device muted
 
 **Solution**:
-
-1.  Verify you selected an output device (not input/monitor)
-2.  Check physical connections (DAC -> amp -> speakers)
-3.  Test the device using HA's audio test feature
-4.  Check volume is not at 0
+1. Verify you selected an output device (not input/monitor)
+2. Check physical connections (DAC -> amp -> speakers)
+3. Test the device using HA's audio test feature
+4. Check volume is not at 0
 
 ### Player Not Appearing in Music Assistant
 
 **Cause**: Discovery blocked or timing issue
 
 **Solution**:
-
-1.  Wait 60 seconds after starting the player
-2.  Restart Music Assistant add-on
-3.  Check both add-ons are using host network
+1. Wait 60 seconds after starting the player
+2. Restart Music Assistant add-on
+3. Check both add-ons are using host network
 
 ### Ingress Page Won't Load
 
 **Cause**: Browser cache or port conflict
 
 **Solution**:
+1. Clear browser cache and cookies
+2. Try a different browser
+3. Try direct access: `http://homeassistant.local:8096`
+4. Check if another add-on uses port 8096
 
-1.  Clear browser cache and cookies
-2.  Try a different browser
-3.  Try direct access: `http://homeassistant.local:8096`
-4.  Check if another add-on uses port 8096
-
-***
+---
 
 ## Log Locations
 
 ### Add-on Logs
 
-1.  Go to the add-on page
-2.  Click the **Log** tab
-3.  Scroll to see recent entries
+1. Go to the add-on page
+2. Click the **Log** tab
+3. Scroll to see recent entries
 
 ### SSH Access (Advanced)
 
@@ -286,7 +277,7 @@ If you run Music Assistant as an add-on (recommended setup):
 /share/multiroom-audio/logs/
 ```
 
-***
+---
 
 ## Configuration Reference
 
@@ -296,7 +287,7 @@ If you run Music Assistant as an add-on (recommended setup):
 |--------|------|---------|-------------|
 | `log_level` | string | `info` | Verbosity: debug, info, warning, error |
 
-***
+---
 
 ## Network Ports
 
@@ -310,16 +301,16 @@ All player communication uses mDNS for discovery and the Sendspin protocol for s
 
 Unlike standalone Docker deployments, **HAOS add-ons cannot use dynamic port switching**. The ingress system requires a fixed port configured in `config.yaml`.
 
-***
+---
 
 ## Known Limitations
 
-1.  **Sendspin only**: Only Music Assistant via Sendspin protocol is supported
-2.  **PortAudio via PulseAudio**: Audio routes through PulseAudio on HAOS (handled automatically)
-3.  **Full access required**: The add-on needs elevated permissions for audio device access
-4.  **USB hot-plug**: Adding USB devices requires add-on restart to detect
+1. **Sendspin only**: Only Music Assistant via Sendspin protocol is supported
+2. **PortAudio via PulseAudio**: Audio routes through PulseAudio on HAOS (handled automatically)
+3. **Full access required**: The add-on needs elevated permissions for audio device access
+4. **USB hot-plug**: Adding USB devices requires add-on restart to detect
 
-***
+---
 
 ## FAQ
 
@@ -339,18 +330,18 @@ No. One add-on instance manages all players. Create multiple players within the 
 
 Bluetooth audio in HAOS is limited. Check HA's Bluetooth integration first. If your speaker appears as a PulseAudio sink, it may work.
 
-***
+---
 
 ## Getting Help
 
 If you are stuck:
 
-1.  **Check the logs** - Most issues are explained in the add-on logs
-2.  **Search existing issues** - Your problem may already be solved
-3.  **Open a new issue** - Include:
-    *   HA version
-    *   Add-on version
-    *   Relevant logs
-    *   Steps to reproduce
+1. **Check the logs** - Most issues are explained in the add-on logs
+2. **Search existing issues** - Your problem may already be solved
+3. **Open a new issue** - Include:
+   - HA version
+   - Add-on version
+   - Relevant logs
+   - Steps to reproduce
 
 **GitHub Issues**: https://github.com/chrisuthe/squeezelite-docker/issues

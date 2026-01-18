@@ -2,7 +2,7 @@
 
 **The biggest update yet** - Multi-Room Audio Controller 4.0 transforms how you set up and manage your whole-home audio system.
 
----
+***
 
 ## Your First Five Minutes Just Got Better
 
@@ -14,16 +14,16 @@ Remember the first time you installed the add-on? You stared at an empty dashboa
 
 4.0 welcomes new users with a guided setup experience:
 
-1. **Discover** - The wizard scans for audio hardware automatically
-2. **Configure** - Set up sound card profiles with one click
-3. **Create** - Build your first players with intelligent defaults
-4. **Test** - Hear a test tone to confirm everything works
+1.  **Discover** - The wizard scans for audio hardware automatically
+2.  **Configure** - Set up sound card profiles with one click
+3.  **Create** - Build your first players with intelligent defaults
+4.  **Test** - Hear a test tone to confirm everything works
 
 Skip the guesswork. Skip the documentation rabbit hole. Just get music playing.
 
 For existing users: Run the wizard anytime from **Settings > Run Setup Wizard** when you add new hardware.
 
----
+***
 
 ## Custom Sinks: Your Audio, Your Way
 
@@ -38,55 +38,62 @@ You have a 4-channel USB DAC. You want channels 1-2 going to the living room and
 **Custom Sinks** let you create virtual audio outputs directly from the web interface:
 
 #### Combine Sink
+
 *"Play the same audio on multiple outputs simultaneously"*
 
 Perfect for:
-- Party mode (all speakers play together)
-- Paired stereo speakers in large rooms
-- Redundant outputs for critical zones
+
+*   Party mode (all speakers play together)
+*   Paired stereo speakers in large rooms
+*   Redundant outputs for critical zones
 
 #### Remap Sink
+
 *"Extract specific channels from a multi-channel device"*
 
 Perfect for:
-- Multi-channel DACs split into rooms
-- Surround receivers used as multi-zone amps
-- Pro audio interfaces with multiple stereo pairs
+
+*   Multi-channel DACs split into rooms
+*   Surround receivers used as multi-zone amps
+*   Pro audio interfaces with multiple stereo pairs
 
 Create them in **Settings > Custom Sinks**. No command line required.
 
----
+***
 
 ## Sound Card Profiles
 
 Some USB DACs and audio interfaces support multiple modes. A USB audio interface might offer:
-- Stereo output only
-- Multi-channel output
-- Different sample rate configurations
+
+*   Stereo output only
+*   Multi-channel output
+*   Different sample rate configurations
 
 **Sound Card Profiles** lets you switch modes from the UI:
 
-1. Go to **Settings > Sound Card Setup**
-2. See all your cards and their available profiles
-3. Click to switch - changes apply instantly
-4. Profiles persist across reboots
+1.  Go to **Settings > Sound Card Setup**
+2.  See all your cards and their available profiles
+3.  Click to switch - changes apply instantly
+4.  Profiles persist across reboots
 
 Your audio interface's full potential, unlocked.
 
----
+***
 
-## Hardware Volume Control
+## Device Volume Limits
 
-Volume control in multi-room audio is tricky. Music Assistant sends volume commands, but should the app adjust digital volume (software) or actual hardware volume (the DAC's own volume control)?
+Protect your speakers and ears with per-device volume limits.
 
-4.0 gives you the choice:
+Configure maximum volume limits in the sound card settings:
 
-- **Software volume**: Adjusts audio levels in the stream (always available)
-- **Hardware volume**: Controls the physical DAC/sound card volume (when supported)
+*   **Limit Max. Vol.** slider: Set the maximum volume for each sound card
+*   Applied at the hardware level for safety
+*   Persists across restarts
+*   Prevents accidental over-driving of speakers
 
-Configure per-player in player settings. Use hardware volume for better dynamic range. Use software volume for devices without hardware controls.
+Find this control in Settings > Sound Cards, alongside mute options and profile selection.
 
----
+***
 
 ## Smarter Player Management
 
@@ -102,7 +109,7 @@ When something goes wrong with a sink or player, you get clear error messages ex
 
 Previously, if hardware changed or disconnected, players became locked and uneditable. Now you can modify or delete players even when their hardware is unavailable.
 
----
+***
 
 ## For the Upgraders
 
@@ -112,30 +119,31 @@ None! 4.0 is backward-compatible with your existing configuration.
 
 ### What Happens on First Launch
 
-1. Existing players continue working unchanged
-2. The onboarding wizard won't appear (you already have players)
-3. New features are available in the Settings menu
+1.  Existing players continue working unchanged
+2.  The onboarding wizard won't appear (you already have players)
+3.  New features are available in the Settings menu
 
 ### New Settings Menu
 
 The header now has a **Settings** dropdown with:
-- Sound Card Setup
-- Custom Sinks
-- Run Setup Wizard
-- Reset First-Run State
 
----
+*   Sound Card Setup
+*   Custom Sinks
+*   Run Setup Wizard
+*   Reset First-Run State
+
+***
 
 ## Under the Hood
 
 For the technically curious:
 
-- **SendSpin.SDK 5.1.0** - Latest protocol improvements
-- **Improved PulseAudio integration** - Better card and sink enumeration
-- **New API endpoints** - `/api/sinks`, `/api/cards`, `/api/onboarding`
-- **Per-player hardware volume** - Direct ALSA/PulseAudio control
+*   **SendSpin.SDK 5.1.0** - Latest protocol improvements
+*   **Improved PulseAudio integration** - Better card and sink enumeration
+*   **New API endpoints** - `/api/sinks`, `/api/cards`, `/api/onboarding`, `/api/devices/{id}/max-volume`
+*   **Device-level volume limits** - Applied to PulseAudio sinks at startup
 
----
+***
 
 ## Getting Started with 4.0
 
@@ -147,7 +155,7 @@ For the technically curious:
 | Change sound card mode | Settings > Sound Card Setup |
 | Re-run initial setup | Settings > Run Setup Wizard |
 
----
+***
 
 ## Thank You
 
@@ -155,6 +163,6 @@ This release represents months of work based on community feedback. Special than
 
 Found a bug? Have a suggestion? [Open an issue](https://github.com/chrisuthe/squeezelite-docker/issues).
 
----
+***
 
 *Multi-Room Audio Controller 4.0 - Making whole-home audio accessible to everyone.*

@@ -4,7 +4,7 @@ Custom Sinks allow you to create virtual audio outputs that combine, split, or r
 
 > **Requires**: Version 4.0.0 or later
 
----
+***
 
 ## Overview
 
@@ -19,11 +19,11 @@ PulseAudio (the audio system used by HAOS and many Linux configurations) support
 
 ### Accessing Custom Sinks
 
-1. Open the web interface
-2. Click **Settings** (gear icon in header)
-3. Select **Custom Sinks**
+1.  Open the web interface
+2.  Click **Settings** (gear icon in header)
+3.  Select **Custom Sinks**
 
----
+***
 
 ## Combine Sinks
 
@@ -31,15 +31,15 @@ A combine sink plays the same audio on multiple physical outputs at the same tim
 
 ### When to Use
 
-- **Party mode**: All speakers play together
-- **Open floor plans**: Kitchen and living room as one zone
-- **Redundancy**: Critical announcements on multiple speakers
+*   **Party mode**: All speakers play together
+*   **Open floor plans**: Kitchen and living room as one zone
+*   **Redundancy**: Critical announcements on multiple speakers
 
 ### Creating a Combine Sink
 
-1. Go to **Settings > Custom Sinks**
-2. Click **Add Combine Sink**
-3. Fill in the form:
+1.  Go to **Settings > Custom Sinks**
+2.  Click **Add Combine Sink**
+3.  Fill in the form:
 
 | Field | Required | Description |
 |-------|----------|-------------|
@@ -47,18 +47,16 @@ A combine sink plays the same audio on multiple physical outputs at the same tim
 | **Description** | No | Human-readable label shown in device dropdown |
 | **Slave Sinks** | Yes | Select 2 or more output devices to combine |
 
-4. Click **Create**
-5. Use the **Test** button to verify audio plays on all selected outputs
+4.  Click **Create**
+5.  Use the **Test** button to verify audio plays on all selected outputs
 
 ### Example: Kitchen + Dining Room
 
-```
-Name: kitchen_dining_combined
-Description: Kitchen & Dining Room
-Slave Sinks:
-  - alsa_output.usb-Kitchen_DAC
-  - alsa_output.usb-Dining_DAC
-```
+    Name: kitchen_dining_combined
+    Description: Kitchen & Dining Room
+    Slave Sinks:
+      - alsa_output.usb-Kitchen_DAC
+      - alsa_output.usb-Dining_DAC
 
 Result: A new sink called `kitchen_dining_combined` appears in the device dropdown. Players using this sink output to both DACs simultaneously.
 
@@ -66,14 +64,12 @@ Result: A new sink called `kitchen_dining_combined` appears in the device dropdo
 
 Under the hood, this creates a PulseAudio `module-combine-sink`:
 
-```
-pactl load-module module-combine-sink \
-  sink_name=kitchen_dining_combined \
-  sink_properties=device.description="Kitchen & Dining Room" \
-  slaves=alsa_output.usb-Kitchen_DAC,alsa_output.usb-Dining_DAC
-```
+    pactl load-module module-combine-sink \
+      sink_name=kitchen_dining_combined \
+      sink_properties=device.description="Kitchen & Dining Room" \
+      slaves=alsa_output.usb-Kitchen_DAC,alsa_output.usb-Dining_DAC
 
----
+***
 
 ## Remap Sinks
 
@@ -81,15 +77,15 @@ A remap sink extracts specific channels from a multi-channel device and presents
 
 ### When to Use
 
-- **Multi-channel DACs**: Split a 4-channel USB DAC into 2 stereo zones
-- **Pro audio interfaces**: Use channels 3-4 of an 8-channel interface as a separate output
-- **Surround receivers**: Repurpose rear channels as a second zone
+*   **Multi-channel DACs**: Split a 4-channel USB DAC into 2 stereo zones
+*   **Pro audio interfaces**: Use channels 3-4 of an 8-channel interface as a separate output
+*   **Surround receivers**: Repurpose rear channels as a second zone
 
 ### Creating a Remap Sink
 
-1. Go to **Settings > Custom Sinks**
-2. Click **Add Remap Sink**
-3. Fill in the form:
+1.  Go to **Settings > Custom Sinks**
+2.  Click **Add Remap Sink**
+3.  Fill in the form:
 
 | Field | Required | Description |
 |-------|----------|-------------|
@@ -100,36 +96,35 @@ A remap sink extracts specific channels from a multi-channel device and presents
 | **Channel Mappings** | Yes | Which master channels map to which output channels |
 | **Remix** | No | Enable mixing (usually leave disabled) |
 
-4. Click **Create**
-5. Use the **Test** button to verify audio plays on the correct channels
+4.  Click **Create**
+5.  Use the **Test** button to verify audio plays on the correct channels
 
 ### Example: 4-Channel DAC Split
 
 A 4-channel USB DAC with channels:
-- Channels 1-2 (front-left, front-right) → Living Room
-- Channels 3-4 (rear-left, rear-right) → Bedroom
+
+*   Channels 1-2 (front-left, front-right) → Living Room
+*   Channels 3-4 (rear-left, rear-right) → Bedroom
 
 **Living Room Sink** (channels 1-2):
-```
-Name: living_room
-Description: Living Room
-Master Sink: alsa_output.usb-4ch_DAC
-Channels: 2
-Channel Mappings:
-  - Output: front-left  → Master: front-left
-  - Output: front-right → Master: front-right
-```
+
+    Name: living_room
+    Description: Living Room
+    Master Sink: alsa_output.usb-4ch_DAC
+    Channels: 2
+    Channel Mappings:
+      - Output: front-left  → Master: front-left
+      - Output: front-right → Master: front-right
 
 **Bedroom Sink** (channels 3-4):
-```
-Name: bedroom
-Description: Bedroom
-Master Sink: alsa_output.usb-4ch_DAC
-Channels: 2
-Channel Mappings:
-  - Output: front-left  → Master: rear-left
-  - Output: front-right → Master: rear-right
-```
+
+    Name: bedroom
+    Description: Bedroom
+    Master Sink: alsa_output.usb-4ch_DAC
+    Channels: 2
+    Channel Mappings:
+      - Output: front-left  → Master: rear-left
+      - Output: front-right → Master: rear-right
 
 ### Channel Names Reference
 
@@ -146,40 +141,40 @@ Standard PulseAudio channel names:
 
 Under the hood, this creates a PulseAudio `module-remap-sink`:
 
-```
-pactl load-module module-remap-sink \
-  sink_name=bedroom \
-  sink_properties=device.description="Bedroom" \
-  master=alsa_output.usb-4ch_DAC \
-  channels=2 \
-  channel_map=front-left,front-right \
-  master_channel_map=rear-left,rear-right \
-  remix=no
-```
+    pactl load-module module-remap-sink \
+      sink_name=bedroom \
+      sink_properties=device.description="Bedroom" \
+      master=alsa_output.usb-4ch_DAC \
+      channels=2 \
+      channel_map=front-left,front-right \
+      master_channel_map=rear-left,rear-right \
+      remix=no
 
----
+***
 
 ## Managing Sinks
 
 ### Viewing Sinks
 
 The Custom Sinks page shows all created sinks with their:
-- Name and description
-- Type (Combine or Remap)
-- State (Loaded, Error, etc.)
-- Configuration details
+
+*   Name and description
+*   Type (Combine or Remap)
+*   State (Loaded, Error, etc.)
+*   Configuration details
 
 ### Testing Sinks
 
 Click the **Test** button on any sink to play a test tone. This helps verify:
-- Audio is routed correctly
-- The right speakers are playing
-- Channel mapping is correct (for remap sinks)
+
+*   Audio is routed correctly
+*   The right speakers are playing
+*   Channel mapping is correct (for remap sinks)
 
 ### Deleting Sinks
 
-1. Click the **Delete** (trash) icon on the sink
-2. Confirm deletion
+1.  Click the **Delete** (trash) icon on the sink
+2.  Confirm deletion
 
 **Note**: Delete any players using the sink first, or they will fail to start.
 
@@ -192,79 +187,84 @@ Click the **Test** button on any sink to play a test tone. This helps verify:
 | **Loading** | Currently being created | Wait a moment |
 
 Common errors:
-- **Master sink not found**: The physical device isn't available. Check it's connected.
-- **Slave sink not found**: One of the combined sinks isn't available.
-- **Name already exists**: A PulseAudio sink with this name already exists.
 
----
+*   **Master sink not found**: The physical device isn't available. Check it's connected.
+*   **Slave sink not found**: One of the combined sinks isn't available.
+*   **Name already exists**: A PulseAudio sink with this name already exists.
+
+***
 
 ## Importing Existing Sinks
 
 If you have custom sinks defined in PulseAudio's `default.pa` configuration, you can import them into the app for management:
 
-1. Go to **Settings > Custom Sinks**
-2. Click **Import from default.pa**
-3. Select the sinks you want to import
-4. Click **Import**
+1.  Go to **Settings > Custom Sinks**
+2.  Click **Import from default.pa**
+3.  Select the sinks you want to import
+4.  Click **Import**
 
 This allows you to manage previously-created sinks through the web interface without recreating them.
 
----
+***
 
 ## Best Practices
 
 ### Naming Conventions
 
-- Use lowercase letters with underscores: `living_room`, `kitchen_dining`
-- Avoid spaces and special characters
-- Keep names short but descriptive
+*   Use lowercase letters with underscores: `living_room`, `kitchen_dining`
+*   Avoid spaces and special characters
+*   Keep names short but descriptive
 
 ### Order of Creation
 
 When creating remap sinks from a multi-channel device:
-1. Create all remap sinks first
-2. Then create players that use them
+
+1.  Create all remap sinks first
+2.  Then create players that use them
 
 When creating combine sinks:
-1. Ensure all slave sinks exist and are working
-2. Then create the combine sink
+
+1.  Ensure all slave sinks exist and are working
+2.  Then create the combine sink
 
 ### Persistence
 
 Custom sinks are:
-- Saved to `custom-sinks.yaml` in the config directory
-- Automatically recreated on container/add-on restart
-- Independent of PulseAudio's `default.pa`
 
----
+*   Saved to `custom-sinks.yaml` in the config directory
+*   Automatically recreated on container/add-on restart
+*   Independent of PulseAudio's `default.pa`
+
+***
 
 ## Troubleshooting
 
 ### Sink Not Appearing in Player Device List
 
-1. Wait a few seconds after creation
-2. Refresh the Add Player dialog
-3. Check the sink state is "Loaded"
+1.  Wait a few seconds after creation
+2.  Refresh the Add Player dialog
+3.  Check the sink state is "Loaded"
 
 ### No Audio on Combined Sink
 
-1. Test each slave sink individually
-2. Verify both physical devices are connected
-3. Check none of the outputs are muted
+1.  Test each slave sink individually
+2.  Verify both physical devices are connected
+3.  Check none of the outputs are muted
 
 ### Wrong Channels Playing (Remap Sink)
 
-1. Verify the master sink has the expected channel count
-2. Double-check channel mapping configuration
-3. Use Test button to identify which channels are actually playing
+1.  Verify the master sink has the expected channel count
+2.  Double-check channel mapping configuration
+3.  Use Test button to identify which channels are actually playing
 
 ### Sink Fails to Load After Restart
 
 The physical device might be unavailable at startup. Check:
-1. USB devices are connected before container starts
-2. Device names haven't changed (some USB devices enumerate differently)
 
----
+1.  USB devices are connected before container starts
+2.  Device names haven't changed (some USB devices enumerate differently)
+
+***
 
 ## API Reference
 
@@ -281,10 +281,10 @@ For programmatic access, see the API documentation at `/docs` in your installati
 | DELETE | `/api/sinks/{name}` | Delete sink |
 | POST | `/api/sinks/{name}/test` | Play test tone |
 
----
+***
 
 ## See Also
 
-- [Sound Card Setup](SOUND_CARD_SETUP) - Configure card profiles before creating sinks
-- [Getting Started](GETTING_STARTED) - Basic setup guide
-- [What's New in 4.0](WHATS_NEW_4.0) - Overview of new features
+*   [Sound Card Setup](SOUND_CARD_SETUP) - Configure card profiles before creating sinks
+*   [Getting Started](GETTING_STARTED) - Basic setup guide
+*   [What's New in 4.0](WHATS_NEW_4.0) - Overview of new features

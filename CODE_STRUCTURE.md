@@ -46,7 +46,7 @@ This document provides a detailed walkthrough of the codebase for contributors a
     │   └── translations/
     │       └── en.yaml                   # English strings
     ├── docs/                             # Documentation
-    └── squeezelite-docker.sln            # Visual Studio solution
+    └── Multi-SendSpin-Player-Container.slnx            # Visual Studio solution
 
 ## Core Application Flow
 
